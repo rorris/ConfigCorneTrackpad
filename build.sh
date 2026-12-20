@@ -6,14 +6,19 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")" && pwd)"
 VIAL_QMK="${VIAL_QMK:-$HOME/vial-qmk}"
-AVR_GCC_BIN="/opt/homebrew/opt/avr-gcc@8/bin"
+# macOS: avr-gcc 8 de Homebrew. Linux (Orange Pi): el avr-gcc del sistema (apt install gcc-avr avr-libc).
+if [[ -x /opt/homebrew/opt/avr-gcc@8/bin/avr-gcc ]]; then
+  AVR_GCC_BIN="/opt/homebrew/opt/avr-gcc@8/bin"
+else
+  AVR_GCC_BIN="$(dirname "$(command -v avr-gcc || echo /usr/bin/avr-gcc)")"
+fi
 
 if [[ ! -d "$VIAL_QMK/keyboards/crkbd" ]]; then
   echo "ERROR: no encuentro vial-qmk en $VIAL_QMK (ver README → Compilar desde cero)." >&2
   exit 1
 fi
 if [[ ! -x "$AVR_GCC_BIN/avr-gcc" ]]; then
-  echo "ERROR: falta avr-gcc 8 (brew install osx-cross/avr/avr-gcc@8)." >&2
+  echo "ERROR: falta avr-gcc (macOS: brew install osx-cross/avr/avr-gcc@8 · Linux: sudo apt install gcc-avr avr-libc)." >&2
   exit 1
 fi
 
